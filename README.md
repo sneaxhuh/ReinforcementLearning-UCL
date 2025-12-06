@@ -9,13 +9,9 @@ ReinforcementLearning-UCL/
 ├── src/
 │   ├── env.py                    # Easy21 game environment
 │   ├── monte_carlo.py            # Monte-Carlo Control (Part 2)
-│   └── sarsa_lambda.py           # Sarsa(λ) with eligibility traces (Part 3)
-├── results/
-│   ├── value_function_mc.png
-│   ├── policy_mc.png
-│   ├── mse_vs_lambda.png         # MSE comparison for different λ
-│   ├── learning_curves.png       # Learning curves for λ=0 and λ=1
-│   └── *.pkl                     # Saved models and results
+│   ├── sarsa_lambda.py           # Sarsa(λ) with eligibility traces (Part 3)
+│   └── function_approx.py        # Linear function approximation (Part 4)
+├── results/                      # Generated plots and saved models
 └── README.md
 ```
 
@@ -23,36 +19,45 @@ ReinforcementLearning-UCL/
 
 ### Part 1: Easy21 Environment ✓
 
-Game environment with proper state transitions and reward structure.
+Game environment implementation with correct state transitions and reward structure.
 
 ### Part 2: Monte-Carlo Control ✓
 
-Tabular Monte-Carlo control with ε-greedy exploration. Trained for 500k episodes to learn optimal policy.
+Tabular Monte-Carlo control with ε-greedy exploration (500k episodes).
 
 ### Part 3: Sarsa(λ) with Eligibility Traces ✓
 
-Temporal difference learning with eligibility traces, comparing different λ values.
+TD learning with eligibility traces. Tested λ ∈ {0, 0.1, ..., 1.0}. Results show intermediate λ values (0.4-0.6) perform best.
 
-**Algorithm:**
-- Sarsa(λ) with accumulating eligibility traces
-- Same exploration/learning schedules as Part 2
+### Part 4: Linear Function Approximation ✓
+
+Sarsa(λ) with linear function approximation using coarse coding.
+
+**Feature Representation:**
+- 36 binary features from overlapping cuboid intervals
+- Dealer intervals: [1,4], [4,7], [7,10] (3 intervals)
+- Player intervals: [1,6], [4,9], [7,12], [10,15], [13,18], [16,21] (6 intervals)
+- Total: 3 × 6 × 2 actions = 36 features
+
+**Hyperparameters:**
+- Learning rate: α = 0.01 (constant)
+- Exploration rate: ε = 0.05 (constant)
 - Lambda values tested: {0.0, 0.1, 0.2, ..., 1.0}
-- 10 independent runs, 1000 episodes each
 
 **Run:**
 ```bash
 cd src
-python sarsa_lambda.py
+python function_approx.py
 ```
 
 **Outputs:**
-- MSE vs λ plot (comparison against Monte-Carlo Q-values)
-- Learning curves for λ=0 (pure TD) and λ=1 (pure MC)
+- MSE vs λ plot with function approximation
+- Comparison with tabular methods
 
 **Key Insights:**
-- λ=0: Sarsa (one-step TD, low variance, some bias)
-- λ=1: Monte-Carlo (high variance, unbiased)
-- Intermediate λ: Best trade-off, typically λ ∈ [0.3, 0.6]
+- Function approximation achieves higher MSE than tabular (expected)
+- Easy21's small state space (210 states) doesn't require generalization
+- Demonstrates scaling principles for larger problems
 
 ## Installation
 
@@ -67,25 +72,31 @@ pip install -r requirements.txt
 ## Quick Start
 
 ```bash
-# Run all parts in sequence
 cd src
 
-# Part 1: Test environment
-python env.py
-
-# Part 2: Train Monte-Carlo agent
-python monte_carlo.py
-
-# Part 3: Run Sarsa(λ) experiments  
-python sarsa_lambda.py
+# Run all parts in sequence
+python env.py              # Part 1
+python monte_carlo.py      # Part 2
+python sarsa_lambda.py     # Part 3  
+python function_approx.py  # Part 4
 ```
+
+## Algorithm Comparison
+
+| Method | Pros | Cons |
+|--------|------|------|
+| **Monte-Carlo** | Unbiased, simple | High variance, slow |
+| **Sarsa (λ=0)** | Low variance, online | Biased initially |
+| **Sarsa(λ) intermediate** | Balanced | Hyperparameter tuning |
+| **Function Approximation** | Scalable, compact | Approximation error |
 
 ## Key Concepts
 
-- **Monte-Carlo Learning**: Learning from complete episodes
-- **Temporal Difference Learning**: Bootstrapping from current estimates
-- **Eligibility Traces**: Combining TD and MC (Sarsa(λ))
-- **ε-greedy Exploration**: Balance between exploration and exploitation
+1. **Monte-Carlo Learning**: Learning from complete episodes
+2. **Temporal Difference Learning**: Bootstrapping from current estimates
+3. **Eligibility Traces**: Combining TD and MC (Sarsa(λ))
+4. **Function Approximation**: Generalization with linear features
+5. **Coarse Coding**: Feature representation for continuous-like states
 
 ## References
 
